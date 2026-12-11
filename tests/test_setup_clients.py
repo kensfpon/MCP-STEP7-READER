@@ -73,3 +73,13 @@ def test_mcp_tool_schemas_have_typed_candidate_properties():
         assert '"address"' in schema_str
         assert '"symbol"' in schema_str
         assert '"page_number"' in schema_str
+
+
+def test_guided_coach_instructions_and_prompt_registered():
+    prompts = asyncio.run(mcp.list_prompts())
+    prompt_names = {p.name for p in prompts}
+    assert "step7_guided_coach_review" in prompt_names
+    assert "recover_tags_from_wiring_pdf" in prompt_names
+    assert "tia-portal-guided-coach" in (mcp.instructions or "")
+    assert "ขอเน้น 1 ประเด็น" in (mcp.instructions or "")
+

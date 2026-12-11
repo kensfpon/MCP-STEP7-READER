@@ -28,6 +28,9 @@ Designed for PLC engineers to:
   - Enforces STEP 7 Classic limits (**Symbol ≤ 24 chars**, **Comment ≤ 80 chars**, unique names) and cross-checks against actual used PLC addresses.
   - **Safety-First Writes**: Requires explicit `confirm_apply=True`, blocks on unresolved conflicts, and automatically exports a timestamped backup `.SDF` before importing into STEP 7 Classic.
 
+- **Built-in Guided Siemens Engineering Coach Style (Codex / Claude / Antigravity)**
+  - Ships with built-in MCP server instructions, `step7_guided_coach_review` prompt, [`AGENTS.md`](./AGENTS.md), [`CLAUDE.md`](./CLAUDE.md), and [`.agents/skills/step7-classic-guided-coach/SKILL.md`](./.agents/skills/step7-classic-guided-coach/SKILL.md) modeled after `/tia-portal-guided-coach` (structured Thai engineering reviews with severity levels, safety callouts, Step 1–2–3 FAT/SAT plans, `P1`/`P2`/`P3` priorities, and interactive checklists).
+
 ---
 
 ## Architecture (64-bit Python ↔ 32-bit STEP 7 COM)
