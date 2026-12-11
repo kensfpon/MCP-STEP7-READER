@@ -19,6 +19,7 @@ try:
 except ModuleNotFoundError:  # pragma: no cover - compatibility with mcp 1.x
     from mcp.server.fastmcp import FastMCP as MCPServer  # type: ignore[assignment]
 
+from . import __version__
 from .awl_analyzer import build_used_address_inventory, parse_awl_file
 from .com_bridge import Step7ComBridge
 from .models import ParsedBlock, PdfIoCandidate, SymbolEntry
@@ -34,6 +35,7 @@ from .tag_mapper import build_rename_plan, format_diff_markdown
 
 mcp = MCPServer(
     "step7-classic-mcp",
+    version=__version__,
     instructions=(
         "Siemens STEP 7 Classic (SIMATIC Manager v5.x) engineering MCP server. "
         "The user does NOT need to provide a project path if they already opened their project "
@@ -498,7 +500,7 @@ def wiring_pdf_extract_io_candidates(
 
 @mcp.tool()
 def step7_preview_tag_rename(
-    candidates: list[dict[str, Any]],
+    candidates: list[PdfIoCandidate],
     project: str = "",
     program: str = "",
     sdf_file: str = "",
@@ -516,7 +518,7 @@ def step7_preview_tag_rename(
     If `project` and `sdf_file` are empty, automatically checks for an open SIMATIC Manager project.
 
     Args:
-        candidates: List of dicts with keys: address, symbol, optional data_type, comment, device_tag, page_number.
+        candidates: List of proposed tag mappings (address, symbol, optional data_type, comment, device_tag, page_number).
         project: Optional live STEP 7 project name or .s7p path (auto-detects open project if omitted).
         program: Optional S7 program name.
         sdf_file: Optional offline .sdf/.seq file for current Symbol Table.
@@ -526,7 +528,9 @@ def step7_preview_tag_rename(
         auto_resolve_collisions: Automatically append _1/_2 suffix if two addresses get the same symbol name.
         preserve_unmatched_existing: Keep existing symbols (such as OB/FB/FC/DB/M) not in candidates.
     """
-    parsed_candidates = [PdfIoCandidate(**c) for c in candidates]
+    parsed_candidates = [
+        c if isinstance(c, PdfIoCandidate) else PdfIoCandidate(**c) for c in candidates
+    ]
     resolved_proj, resolved_prog = (
         ("", program) if sdf_file else _resolve_project(project, program, required=False)
     )
@@ -556,7 +560,7 @@ def step7_preview_tag_rename(
 
 @mcp.tool()
 def step7_apply_tag_renames(
-    candidates: list[dict[str, Any]],
+    candidates: list[PdfIoCandidate],
     project: str = "",
     program: str = "",
     sdf_file: str = "",
@@ -577,7 +581,7 @@ def step7_apply_tag_renames(
       3. Automatically exports a timestamped backup .SDF before importing into STEP 7 Classic.
 
     Args:
-        candidates: List of dicts with keys: address, symbol, optional data_type, comment, device_tag, page_number.
+        candidates: List of proposed tag mappings (address, symbol, optional data_type, comment, device_tag, page_number).
         project: Optional live STEP 7 project name or .s7p path (auto-detects open SIMATIC Manager project if omitted and no output_sdf_path).
         program: Optional S7 program name.
         sdf_file: Optional existing .sdf file (used as base when running offline without `project`).
@@ -590,7 +594,9 @@ def step7_apply_tag_renames(
         switch_to_symbolic_priority: Optionally set BlockContainer AddressPriority to Symbolic (3) after import.
         confirm_apply: MUST be True to actually write to STEP 7 or disk.
     """
-    parsed_candidates = [PdfIoCandidate(**c) for c in candidates]
+    parsed_candidates = [
+        c if isinstance(c, PdfIoCandidate) else PdfIoCandidate(**c) for c in candidates
+    ]
     # If output_sdf_path is provided without project, stay offline unless project explicitly passed
     if project:
         resolved_proj, resolved_prog = _resolve_project(project, program, required=True)

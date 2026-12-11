@@ -21,6 +21,7 @@ win32 = [
 
 [project.scripts]
 step7-classic-mcp = "step7_mcp.server:main"
+step7-mcp-setup = "step7_mcp.setup_clients:main"
 
 [build-system]
 requires = ["hatchling"]

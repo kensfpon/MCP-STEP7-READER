@@ -75,40 +75,108 @@ uv run pytest -v
 
 ---
 
-## MCP Client Configuration
+## MCP Client Configuration (Codex, Claude, Antigravity, Cursor)
 
-Add `step7-classic` to your MCP client config (`mcp_config.json` in Antigravity, Claude Desktop, or Cursor):
+This server uses standard MCP **stdio** transport with typed Pydantic JSON Schemas, so it works out of the box with **OpenAI Codex**, **Claude Desktop**, **Claude Code**, **Antigravity**, and **Cursor**.
 
-### Option A: Direct `.venv` executable (Recommended — fast & works offline)
+### Quick Auto-Setup (One Command)
+
+Run the built-in setup CLI from the cloned repo (creates a `.bak` backup before editing any existing config; add `--dry-run` to preview first):
+
+```powershell
+# OpenAI Codex CLI / App (~/.codex/config.toml)
+uv run step7-mcp-setup --client codex
+
+# Claude Desktop (%APPDATA%\Claude\claude_desktop_config.json)
+uv run step7-mcp-setup --client claude-desktop
+
+# Claude Code (~/.claude.json)
+uv run step7-mcp-setup --client claude-code
+
+# Antigravity (~/.gemini/config/mcp_config.json)
+uv run step7-mcp-setup --client antigravity
+
+# Cursor (~/.cursor/mcp.json)
+uv run step7-mcp-setup --client cursor
+```
+
+---
+
+### 1. OpenAI Codex (CLI & Desktop App)
+
+**Via Codex CLI:**
+```powershell
+codex mcp add step7-classic -- C:\path\to\MCP-STEP7-READER\.venv\Scripts\step7-classic-mcp.exe
+```
+
+**Or edit `%USERPROFILE%\.codex\config.toml`** (see [examples/codex.config.toml](./examples/codex.config.toml)):
+```toml
+[mcp_servers.step7-classic]
+command = "C:/path/to/MCP-STEP7-READER/.venv/Scripts/step7-classic-mcp.exe"
+args = []
+startup_timeout_sec = 30
+tool_timeout_sec = 300
+```
+
+> **Note:** `tool_timeout_sec = 300` is recommended so full-project block scans (`step7_scan_used_addresses`) on large S7-300/400 projects do not time out.
+
+---
+
+### 2. Claude Desktop
+
+Edit `%APPDATA%\Claude\claude_desktop_config.json` (see [examples/claude_desktop_config.json](./examples/claude_desktop_config.json)) and restart Claude Desktop:
 
 ```json
 {
   "mcpServers": {
     "step7-classic": {
-      "command": "C:\\path\\to\\step7-classic-mcp\\.venv\\Scripts\\step7-classic-mcp.exe",
+      "command": "C:\\path\\to\\MCP-STEP7-READER\\.venv\\Scripts\\step7-classic-mcp.exe",
       "args": []
     }
   }
 }
 ```
 
-### Option B: Via `uv run`
+---
+
+### 3. Claude Code (CLI)
+
+**Via Claude Code CLI:**
+```powershell
+claude mcp add --transport stdio step7-classic -- C:\path\to\MCP-STEP7-READER\.venv\Scripts\step7-classic-mcp.exe
+```
+
+**Or project-scoped `.mcp.json`** (see [examples/claude_code.mcp.json](./examples/claude_code.mcp.json)):
+```json
+{
+  "mcpServers": {
+    "step7-classic": {
+      "type": "stdio",
+      "command": "C:\\path\\to\\MCP-STEP7-READER\\.venv\\Scripts\\step7-classic-mcp.exe",
+      "args": []
+    }
+  }
+}
+```
+
+---
+
+### 4. Antigravity & Cursor
+
+Add to `~/.gemini/config/mcp_config.json` (Antigravity) or `~/.cursor/mcp.json` (Cursor):
 
 ```json
 {
   "mcpServers": {
     "step7-classic": {
-      "command": "uv",
-      "args": [
-        "--directory",
-        "C:/path/to/step7-classic-mcp",
-        "run",
-        "step7-classic-mcp"
-      ]
+      "command": "C:\\path\\to\\MCP-STEP7-READER\\.venv\\Scripts\\step7-classic-mcp.exe",
+      "args": []
     }
   }
 }
 ```
+
+> **Alternative (`uv run`):** Replace `command`/`args` with `"command": "uv"` and `"args": ["--directory", "C:/path/to/MCP-STEP7-READER", "run", "step7-classic-mcp"]` if you prefer launching via `uv`.
 
 ---
 
