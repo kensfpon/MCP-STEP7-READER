@@ -43,3 +43,13 @@ backups/
 exports/
 tmp/
 *.log
+
+# .NET / C# build outputs
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+*.suo
+*.nupkg
+
